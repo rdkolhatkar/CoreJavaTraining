@@ -33,7 +33,15 @@ public class JavaComparator {
       System.out.println(words); // Output: [Apple, Banana, Cherry, Dragon fruit, Elderberry]
       // StringLengthComparator is a custom class we have created which implements the Comparator interface.
       // StringLengthComparator class has an custom logic written inside it which sorts the Strings present in the ArrayList based on the length of each string.
-      words.sort(new StringLengthComparator());
+      words.sort(new StringLengthComparator()); // To sort the String based on length
+      System.out.println(words);
+      // Using Lambada Expression we will sort the String based on Alphabetical Order and we can do same for integer as well. We can sort them into ascending order
+      // String
+      words.sort((a, b) -> a.length() -b.length());
+      System.out.println(words);
+      // Integer
+      list.sort((a, b) -> a - b);
+      System.out.println(list);
 
 
 
