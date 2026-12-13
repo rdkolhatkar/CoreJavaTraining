@@ -41,7 +41,7 @@ public class JavaExecutorFramework {
                     }
             );
         } catch (Exception e) {
-            System.out.println("Caught Executor Exception is : "+ e.getMessage());
+            System.out.println("Caught Execute Exception is : "+ e.getMessage());
             // Here inside the try block we have ten divided by zero which will throw exception but that we cannot store as exception message in catch block
         }
         try{
@@ -52,8 +52,10 @@ public class JavaExecutorFramework {
             );
             System.out.println(j1.get());
         } catch (Exception e) {
-            System.out.println("Caught Executor Exception is : "+ e.getMessage());
+            System.out.println("Caught Future Exception is : "+ e.getMessage());
             // Here inside the try block we have ten divided by zero which will throw exception but that we can store as exception message in catch block with submit method
+            // We can catch the Exceptions thrown by .submit() method but we cannot catch exceptions thrown by .execute() method because the exceptions thrown by .execute() are present in different thread.
+            // To handle the Exceptions thrown by .execute() method we have to use different approach using "ThreadFactory"
         }
 
         executorService.shutdown();
