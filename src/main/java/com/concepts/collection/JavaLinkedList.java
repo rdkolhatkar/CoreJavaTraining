@@ -172,6 +172,67 @@ public class JavaLinkedList {
 //    0        1        2
 //
 //   ArrayList:  array[2]  -> direct jump
+
+    /*
+     * Performance Considerations of LinkedList
+     * ----------------------------------------
+     * LinkedList and ArrayList both implement the List interface, but they have
+     * different performance characteristics because they store data differently:
+     *   - ArrayList  : backed by a resizable array (contiguous references)
+     *   - LinkedList : a doubly linked list (each node points to the previous
+     *                  and next nodes)
+     *
+     * 1. Insertions and Deletions
+     *    - At the beginning or end: O(1), as only a few node links are updated.
+     *    - In the middle by index: O(n), because the list must first be traversed
+     *      to reach the position. The link update itself is O(1).
+     *    - Through an Iterator/ListIterator already at the position: O(1).
+     *    - ArrayList, by contrast, must shift elements when inserting or removing
+     *      at the beginning or middle, which is O(n). Adding at its end is
+     *      amortized O(1).
+     *
+     * 2. Random Access
+     *    - get(index) and set(index, element) are O(n), because nodes are visited
+     *      one by one from whichever end is closer to the index.
+     *    - ArrayList does the same in O(1) using direct array indexing.
+     *    - Avoid looping over a LinkedList with get(i), as this takes O(n^2)
+     *      overall. Use a for-each loop or an Iterator instead, which is O(n).
+     *
+     * 3. Memory Overhead
+     *    - Each element needs a separate node object holding three references:
+     *      the item, the next node and the previous node.
+     *    - ArrayList stores only one reference per element, plus some unused
+     *      spare capacity, so it usually takes much less memory.
+     *    - Many small node objects also mean more work for the garbage collector.
+     *
+     * 4. Iteration and Cache Performance
+     *    - Iterating is O(n) for both lists, but ArrayList is usually faster.
+     *    - Its references sit next to each other in memory, which suits the CPU
+     *      cache, while LinkedList nodes may be scattered across the heap.
+     *
+     * 5. Searching
+     *    - contains() and indexOf() are O(n) for both lists.
+     *
+     * Summary
+     *    Operation                  LinkedList     ArrayList
+     *    ---------------------------------------------------------
+     *    get(index) / set(index)    O(n)           O(1)
+     *    Add at beginning           O(1)           O(n)
+     *    Add at end                 O(1)           O(1) amortized
+     *    Add/remove in middle       O(n)           O(n)
+     *    Remove first               O(1)           O(n)
+     *    Remove last                O(1)           O(1)
+     *    Search                     O(n)           O(n)
+     *    Memory per element         Higher         Lower
+     *
+     * When to use which
+     *    - LinkedList : frequent insertions/removals at the beginning, or while
+     *                   iterating, with little or no access by index.
+     *    - ArrayList  : the better default for most cases, especially frequent
+     *                   reads, access by index and adding at the end.
+     *    - ArrayDeque : usually faster than LinkedList for a stack or queue
+     *                   (note that it does not allow null elements).
+     */
 public static void main(String[] args) {
     LinkedList<Integer> linkedList = new LinkedList<>();
     linkedList.add(1);
