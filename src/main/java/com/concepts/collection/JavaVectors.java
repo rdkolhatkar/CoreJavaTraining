@@ -18,6 +18,12 @@ public class JavaVectors {
                      due to performance considerations
     4) Resizing Mechanism: When the current capacity of vector is exceeded, it doubles its size by default(or increases by a specific capacity increment if provided)
     5) Random Access: Similar to arrays and ArrayList, vector allows random access to elements, making it efficient for accessing elements using an index.
+
+    Constructors of Vector
+    1) Vector(): Creates a vector with an initial capacity of 10
+    2) Vector(int initialCapacity): Creates vector with specified initial capacity
+    3) Vector(int initialCapacity, int capacityIncrement): Creates a vector with an initial capacity and capacity increment(how much the vector should grow when it's capacity is exceeded).
+    4) Vector(Collection<? extends E> c): Creates a vector containing the elements of the specified collection
 */
 public static void main(String[] args) {
     Vector<Integer> vector = new Vector<>();
