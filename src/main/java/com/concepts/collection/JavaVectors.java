@@ -1,5 +1,8 @@
 package com.concepts.collection;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedList;
 import java.util.Vector;
 
 public class JavaVectors {
@@ -24,13 +27,98 @@ public class JavaVectors {
     2) Vector(int initialCapacity): Creates vector with specified initial capacity
     3) Vector(int initialCapacity, int capacityIncrement): Creates a vector with an initial capacity and capacity increment(how much the vector should grow when it's capacity is exceeded).
     4) Vector(Collection<? extends E> c): Creates a vector containing the elements of the specified collection
+
+    Internal Implementation of Vector
+    -> Internally, vector uses an array to store its elements. The size of this array grows as needed when more elements are added. The default behavior is to double the size of the array when it runs out of space.
+       This resizing operation is costly one, as it requires copying the old elements to the new, larger array.
+
+    Synchronization and Performance
+    -> Since vector methods are synchronized, it ensures that only one thread can access the vector at a time.
+       This makes it thread-safe but can introduce performance overhead in single threaded environment because synchronization adds locking and unlocking costs.
+       In modern java applications, ArrayList is generally preferred over vector when synchronization isn't required.
+       For thread safe collections, the copyOnWritingArrayList or ConcurrentHashMap from the java.util.concurrent package is often recommended instead.
+
 */
 public static void main(String[] args) {
     Vector<Integer> vector = new Vector<>();
     System.out.println(vector.capacity()); // Output: 10 -> This is default capacity of vector
     Vector<Integer> vectorOne = new Vector<>(11);
     System.out.println(vectorOne.capacity()); // Output: 11 -> We can set capacity Explicitly
+    Vector<Integer> vectorTwo = new Vector<>(5, 3);// Here 5 is initial capacity and 3 is capacity increment
+    vectorTwo.add(1);
+    vectorTwo.add(2);
+    vectorTwo.add(3);
+    vectorTwo.add(4);
+    vectorTwo.add(5);
+    System.out.println(vectorTwo.capacity()); // Output: 5 -> This is initial capacity
+    vectorTwo.add(6);
+    vectorTwo.add(7);
+    System.out.println(vectorTwo.capacity()); // Output: 8 -> Here capacity is incremented by 3 which is 5 + 3 = 8
 
+    Vector<Integer> vectorThree = new Vector<>(Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8));
+    LinkedList<Integer> linkedList= new LinkedList<>();
+    linkedList.add(1);
+    linkedList.add(2);
+    linkedList.add(3);
+    Vector<Integer> vectorFour = new Vector<>(linkedList);
 
+    // Synchronization Example
+    ArrayList<Integer> arrayList = new ArrayList<>();
+    Thread t1 = new Thread(
+            () -> {
+                for(int i = 0; i < 1000; i++){
+                    arrayList.add(i);
+                }
+            }
+    );
+    Thread t2 = new Thread(
+            () -> {
+                for(int i = 0; i < 1000; i++){
+                    arrayList.add(i);
+                }
+            }
+    );
+
+    t1.start();
+    t2.start();
+
+    try{
+        t1.join();
+        t2.join();
+    } catch (Exception e) {
+        throw new RuntimeException(e);
+    }
+
+    System.out.println("Size of ArrayList "+ arrayList.size()); // Output : Size of ArrayList 1558 (But here ideally we should be getting size as 2000 because there are two threads t1 and t2 and each thread is adding 1000 elements)
+    // Output : Size of ArrayList 1558 -> this incorrect Output is because of thread synchronization issue.
+    // As ArrayList is not synchronized, Hence this proves that ArrayList is not thread safe.
+    // But vector is synchronized so if we use vector instead of ArrayList we will get Output as 2000 for vector size.
+    Vector<Integer> testVector = new Vector<>();
+    Thread t3 = new Thread(
+            () -> {
+                for(int i = 0; i < 1000; i++){
+                    testVector.add(i);
+                }
+            }
+    );
+    Thread t4 = new Thread(
+            () -> {
+                for(int i = 0; i < 1000; i++){
+                    testVector.add(i);
+                }
+            }
+    );
+
+    t3.start();
+    t4.start();
+
+    try{
+        t3.join();
+        t4.join();
+    } catch (Exception e) {
+        throw new RuntimeException(e);
+    }
+
+    System.out.println("Size of test Vector "+ testVector.size()); // Output : Size of test Vector 2000
 }
 }
