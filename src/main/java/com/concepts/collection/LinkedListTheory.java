@@ -204,6 +204,63 @@ package com.concepts.collection;
  *      - Undo / Redo in editors
  *      - Building other data structures like Stack, Queue, HashMap buckets
  *
+ *  13. SINGLE ENDED vs DOUBLE ENDED LINKED LIST
+ *  --------------------------------------------
+ *  This is about HOW MANY ENDS of the list we remember (head only, or head + tail).
+ *
+ *  a) SINGLE ENDED LINKED LIST
+ *     The list remembers only ONE end: the HEAD (first node).
+ *
+ *         head
+ *          |
+ *          v
+ *         [10|*] -> [20|*] -> [30|null]
+ *
+ *     - Work at the beginning is fast: O(1).
+ *     - To add at the end we must walk from head to the last node: O(n).
+ *     Example: a one-door bus. To reach the last seat, you must enter from the
+ *     front door and walk past every seat.
+ *
+ *  b) DOUBLE ENDED LINKED LIST
+ *     The list remembers BOTH ends: the HEAD (first node) and the TAIL (last node).
+ *
+ *         head                 tail
+ *          |                    |
+ *          v                    v
+ *         [10|*] -> [20|*] -> [30|null]
+ *
+ *     - Work at the beginning is fast: O(1).
+ *     - Adding at the end is ALSO fast: O(1), because tail takes us there directly.
+ *     Example: a two-door bus. A new passenger can enter directly from the back
+ *     door, no walking needed.
+ *
+ *      +----------------------+--------------------+-------------------------+
+ *      | Feature              | Single Ended       | Double Ended            |
+ *      +----------------------+--------------------+-------------------------+
+ *      | References kept      | head               | head and tail           |
+ *      | Insert at beginning  | Fast  O(1)         | Fast  O(1)              |
+ *      | Insert at end        | Slow  O(n)         | Fast  O(1)              |
+ *      | Delete first node    | Fast  O(1)         | Fast  O(1)              |
+ *      | Delete last node     | Slow  O(n)         | Slow  O(n)  (see note)  |
+ *      | See the last element | Slow  O(n)         | Fast  O(1)              |
+ *      | Extra care needed    | Update head only   | Update head AND tail    |
+ *      | Good for             | Stack              | Queue                   |
+ *      +----------------------+--------------------+-------------------------+
+ *
+ *     NOTE: the "Delete last node" row is for nodes that have only "next".
+ *     After deleting the last node, tail must move ONE STEP BACK, but a node with
+ *     only "next" cannot go back. So we still walk from head: O(n).
+ *     If every node also has "prev" (doubly linked), it becomes O(1).
+ *
+ *  DON'T CONFUSE "DOUBLE ENDED" WITH "DOUBLY LINKED" (common interview trap):
+ *      - DOUBLE ENDED  : the LIST has 2 references (head and tail).
+ *      - DOUBLY LINKED : each NODE has 2 references (prev and next).
+ *      A list can be one of them, both, or neither. java.util.LinkedList is BOTH.
+ *
+ *  Our MyLinkedList class below is SINGLE ENDED (it keeps only head).
+ *  STEP 3 and STEP 4 below show both kinds side by side in code.
+ *
+ *
  *  Below, we BUILD our own Singly Linked List from scratch, step by step.
  *  At the end, we also see Java's ready-made java.util.LinkedList class.
  * =====================================================================================
@@ -501,6 +558,194 @@ public class LinkedListTheory {
 
     /*
      * -------------------------------------------------------------------------
+     *  STEP 3: SINGLE ENDED LINKED LIST (remembers only HEAD)
+     * -------------------------------------------------------------------------
+     *      head -> [10|*] -> [20|*] -> [30|null]
+     *
+     *  There is only one entry door: head. Watch insertLast(): it has to WALK
+     *  through the list, and the walk gets longer as the list grows.
+     *
+     *  insertLast() prints how many steps it walked, so you can see the cost.
+     */
+    static class SingleEndedLinkedList {
+        Node head;      // the ONLY end we remember
+
+        /*
+         *  INSERT FIRST  ->  O(1)
+         *  New node points to the old head, then head moves to the new node.
+         */
+        void insertFirst(int value) {
+            Node newNode = new Node(value);
+            newNode.next = head;
+            head = newNode;
+        }
+
+        /*
+         *  INSERT LAST  ->  O(n)
+         *  Example: list is  10 -> 20 -> 30 -> null,  add 40
+         *
+         *      temp at 10 : 10.next is not null, move    (step 1)
+         *      temp at 20 : 20.next is not null, move    (step 2)
+         *      temp at 30 : 30.next is null -> STOP
+         *      30.next = [40|null]
+         *
+         *  3 nodes = 2 steps. With 1 lakh nodes = 99,999 steps!
+         */
+        void insertLast(int value) {
+            Node newNode = new Node(value);
+            int steps = 0;
+
+            if (head == null) {              // empty list
+                head = newNode;
+            } else {
+                Node temp = head;
+                while (temp.next != null) {  // walk to the last node
+                    temp = temp.next;
+                    steps++;
+                }
+                temp.next = newNode;
+            }
+            System.out.println("insertLast(" + value + ") walked " + steps + " step(s)");
+        }
+
+        /*
+         *  DELETE FIRST  ->  O(1)
+         *  Just move head one step ahead.
+         */
+        void deleteFirst() {
+            if (head == null) {
+                System.out.println("List is empty, nothing to delete");
+                return;
+            }
+            head = head.next;
+        }
+
+        void display() {
+            Node temp = head;
+            while (temp != null) {
+                System.out.print(temp.data + " -> ");
+                temp = temp.next;
+            }
+            System.out.println("null");
+        }
+    }
+
+    /*
+     * -------------------------------------------------------------------------
+     *  STEP 4: DOUBLE ENDED LINKED LIST (remembers HEAD and TAIL)
+     * -------------------------------------------------------------------------
+     *      head                 tail
+     *       |                    |
+     *       v                    v
+     *      [10|*] -> [20|*] -> [30|null]
+     *
+     *  We use the SAME Node class (data + next). Only the LIST class changed:
+     *  it has one extra reference called "tail".
+     *
+     *  GOLDEN RULES:
+     *      - Empty list    : head == null AND tail == null
+     *      - Only one node : head and tail point to the SAME node
+     *      - tail.next is always null
+     */
+    static class DoubleEndedLinkedList {
+        Node head;      // first end
+        Node tail;      // second end (this is the only extra thing)
+
+        /*
+         *  INSERT FIRST  ->  O(1)
+         *  Same as before, but if the list was empty, the new node is also the
+         *  last node, so tail must point to it too.
+         */
+        void insertFirst(int value) {
+            Node newNode = new Node(value);
+            if (head == null) {
+                tail = newNode;       // first node is also the last node
+            }
+            newNode.next = head;
+            head = newNode;
+        }
+
+        /*
+         *  INSERT LAST  ->  O(1)   (this is the big advantage)
+         *  Example: list is  10 -> 20 -> 30 -> null,  tail is at 30,  add 40
+         *
+         *      Step A: tail.next = newNode    ->  30 -> [40|null]
+         *      Step B: tail = newNode         ->  tail is now at 40
+         *
+         *  No loop, no walking. Same time for 3 nodes or 1 lakh nodes.
+         *
+         *  ORDER MATTERS: if we did Step B before Step A, we would lose node 30
+         *  as "tail" and 40 would never get linked to the list.
+         */
+        void insertLast(int value) {
+            Node newNode = new Node(value);
+            if (head == null) {       // empty list: both ends are the new node
+                head = newNode;
+                tail = newNode;
+            } else {
+                tail.next = newNode;  // Step A
+                tail = newNode;       // Step B
+            }
+            System.out.println("insertLast(" + value + ") walked 0 step(s)");
+        }
+
+        /*
+         *  DELETE FIRST  ->  O(1)
+         *  Move head ahead. If the list becomes empty, tail must also become
+         *  null, otherwise tail would still point to the deleted node.
+         */
+        void deleteFirst() {
+            if (head == null) {
+                System.out.println("List is empty, nothing to delete");
+                return;
+            }
+            head = head.next;
+            if (head == null) {
+                tail = null;          // list became empty
+            }
+        }
+
+        /*
+         *  DELETE LAST  ->  O(n)   (tail does NOT help here)
+         *  Example: list is  10 -> 20 -> 30 -> null,  delete 30
+         *
+         *  tail must move back to 20, but 30 does not know who is before it.
+         *  So we walk from head and stop at the node just before tail.
+         *
+         *      temp at 10 : 10.next is 20, not tail, move
+         *      temp at 20 : 20.next is 30, that is tail -> STOP
+         *      20.next = null,  tail = 20
+         */
+        void deleteLast() {
+            if (head == null) {
+                System.out.println("List is empty, nothing to delete");
+                return;
+            }
+            if (head == tail) {       // only one node
+                head = null;
+                tail = null;
+                return;
+            }
+            Node temp = head;
+            while (temp.next != tail) {   // stop just BEFORE the last node
+                temp = temp.next;
+            }
+            temp.next = null;
+            tail = temp;
+        }
+
+        void display() {
+            Node temp = head;
+            while (temp != null) {
+                System.out.print(temp.data + " -> ");
+                temp = temp.next;
+            }
+            System.out.println("null");
+        }
+    }
+
+    /*
+     * -------------------------------------------------------------------------
      *  MAIN METHOD: LET'S TEST EVERYTHING
      * -------------------------------------------------------------------------
      */
@@ -580,6 +825,55 @@ public class LinkedListTheory {
         javaList.remove(Integer.valueOf(15));   // remove by value
         System.out.println("After removes : " + javaList);
         System.out.println("Size          : " + javaList.size());
+
+        /*
+         * ---------------------------------------------------------------------
+         *  SINGLE ENDED LINKED LIST DEMO
+         * ---------------------------------------------------------------------
+         *  Notice how the number of steps grows with every insertLast().
+         */
+        System.out.println("\n===== SINGLE ENDED LINKED LIST =====");
+        SingleEndedLinkedList single = new SingleEndedLinkedList();
+
+        single.insertLast(10);           // 10 -> null
+        single.insertLast(20);           // 10 -> 20 -> null
+        single.insertLast(30);           // 10 -> 20 -> 30 -> null
+        single.insertLast(40);           // 10 -> 20 -> 30 -> 40 -> null
+        single.insertFirst(5);           // 5 -> 10 -> 20 -> 30 -> 40 -> null
+        System.out.print("After inserts      : ");
+        single.display();
+
+        single.deleteFirst();            // 10 -> 20 -> 30 -> 40 -> null
+        System.out.print("After deleteFirst(): ");
+        single.display();
+        System.out.println("Head = " + single.head.data + " (no tail reference here)");
+
+        /*
+         * ---------------------------------------------------------------------
+         *  DOUBLE ENDED LINKED LIST DEMO
+         * ---------------------------------------------------------------------
+         *  Same values, but insertLast() never walks, because of tail.
+         */
+        System.out.println("\n===== DOUBLE ENDED LINKED LIST =====");
+        DoubleEndedLinkedList dbl = new DoubleEndedLinkedList();
+
+        dbl.insertLast(10);              // 10 -> null                (head=10, tail=10)
+        dbl.insertLast(20);              // 10 -> 20 -> null          (head=10, tail=20)
+        dbl.insertLast(30);              // 10 -> 20 -> 30 -> null    (head=10, tail=30)
+        dbl.insertLast(40);              // 10 -> 20 -> 30 -> 40 -> null
+        dbl.insertFirst(5);              // 5 -> 10 -> 20 -> 30 -> 40 -> null
+        System.out.print("After inserts      : ");
+        dbl.display();
+        System.out.println("Head = " + dbl.head.data + ", Tail = " + dbl.tail.data);
+
+        dbl.deleteFirst();               // 10 -> 20 -> 30 -> 40 -> null
+        System.out.print("After deleteFirst(): ");
+        dbl.display();
+
+        dbl.deleteLast();                // 10 -> 20 -> 30 -> null
+        System.out.print("After deleteLast() : ");
+        dbl.display();
+        System.out.println("Head = " + dbl.head.data + ", Tail = " + dbl.tail.data);
     }
 }
 
@@ -607,6 +901,26 @@ public class LinkedListTheory {
  *  After removes : [10, 20, 30]
  *  Size          : 3
  *
+ *  ===== SINGLE ENDED LINKED LIST =====
+ *  insertLast(10) walked 0 step(s)
+ *  insertLast(20) walked 0 step(s)
+ *  insertLast(30) walked 1 step(s)
+ *  insertLast(40) walked 2 step(s)
+ *  After inserts      : 5 -> 10 -> 20 -> 30 -> 40 -> null
+ *  After deleteFirst(): 10 -> 20 -> 30 -> 40 -> null
+ *  Head = 10 (no tail reference here)
+ *
+ *  ===== DOUBLE ENDED LINKED LIST =====
+ *  insertLast(10) walked 0 step(s)
+ *  insertLast(20) walked 0 step(s)
+ *  insertLast(30) walked 0 step(s)
+ *  insertLast(40) walked 0 step(s)
+ *  After inserts      : 5 -> 10 -> 20 -> 30 -> 40 -> null
+ *  Head = 5, Tail = 40
+ *  After deleteFirst(): 10 -> 20 -> 30 -> 40 -> null
+ *  After deleteLast() : 10 -> 20 -> 30 -> null
+ *  Head = 10, Tail = 30
+ *
  * =====================================================================================
  *  QUICK REVISION (REMEMBER THESE 8 LINES)
  * =====================================================================================
@@ -618,5 +932,12 @@ public class LinkedListTheory {
  *  6. Always traverse with a temp variable, never by moving head.
  *  7. Insert/delete at beginning is O(1); access by index is O(n).
  *  8. Types: Singly, Doubly, Circular. java.util.LinkedList is Doubly.
+ * =====================================================================================
+ *  EXTRA REVISION: SINGLE ENDED vs DOUBLE ENDED
+ * =====================================================================================
+ *  1. Single ended = list keeps only head. Insert at end is O(n).
+ *  2. Double ended = list keeps head and tail. Insert at end is O(1).
+ *  3. Double ended (2 references in the LIST) is not the same as
+ *     doubly linked (2 references in each NODE).
  * =====================================================================================
  */
