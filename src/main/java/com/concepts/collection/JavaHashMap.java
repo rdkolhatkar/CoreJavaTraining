@@ -285,6 +285,7 @@ public class JavaHashMap {
         cloneExample();
         equalsAndHashCodeExample();
         toStringExample();
+        characteristicsExample();
     }
 
     // ------------------------------------------------------------------------
@@ -1031,5 +1032,55 @@ public class JavaHashMap {
         // HOW IT WORKS:
         // 1. It visits every entry and joins them as key=value.
         // 2. System.out.println(map) calls toString() automatically.
+    }
+
+    // ------------------------------------------------------------------------
+    // 28. KEY CHARACTERISTICS OF HASHMAP
+    // ------------------------------------------------------------------------
+    // PROBLEM: Show each main characteristic of HashMap with a small example.
+    static void characteristicsExample() {
+        // 1. UNORDERED: entries are not kept in the order they were added.
+        Map<String, Integer> fruits = new HashMap<>();
+        fruits.put("cherry", 1);
+        fruits.put("banana", 2);
+        fruits.put("apple", 3);
+        System.out.println("Unordered: " + fruits);
+
+        // 2. UNIQUE KEYS: adding the same key again replaces the old value.
+        Map<Integer, String> map = new HashMap<>();
+        map.put(101, "Rahul");
+        map.put(101, "Amit");
+        System.out.println("Unique keys: " + map);
+
+        // 3. ONE NULL KEY: a second null key replaces the value of the first one.
+        map.put(null, "First");
+        map.put(null, "Second");
+        System.out.println("Null key: " + map.get(null));
+
+        // 4. MANY NULL VALUES: any number of keys can have a null value.
+        map.put(102, null);
+        map.put(103, null);
+        System.out.println("Null values: " + map.get(102) + ", " + map.get(103));
+
+        // 5. NOT SYNCHRONIZED: HashMap is not thread-safe, so threads should share a ConcurrentHashMap.
+        Map<String, Integer> safeMap = new java.util.concurrent.ConcurrentHashMap<>();
+        java.util.stream.IntStream.range(0, 1000).parallel()
+                .forEach(i -> safeMap.merge("count", 1, Integer::sum));
+        System.out.println("Thread-safe count: " + safeMap.get("count"));
+
+        // 6. PERFORMANCE: get() and put() are O(1) on average, even in a big map.
+        Map<Integer, Integer> squares = new HashMap<>();
+        for (int i = 1; i <= 10000; i++) {
+            squares.put(i, i * i);
+        }
+        System.out.println("Fast get: " + squares.get(9999));
+
+        // OUTPUT:
+        // Unordered: {banana=2, cherry=1, apple=3}
+        // Unique keys: {101=Amit}
+        // Null key: Second
+        // Null values: null, null
+        // Thread-safe count: 1000
+        // Fast get: 99980001
     }
 }
